@@ -53,7 +53,7 @@ pub fn create_professor(
     let new_user = login_service::create_user(conn, user_payload)?;
 
     let now = Utc::now();
-    let new_professor = Professor {
+    let new_professor: Professor = Professor {
         id: Uuid::new_v4(),
         dono: auth_user.user.id,
         user_related: Some(new_user.id),
