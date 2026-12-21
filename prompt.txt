@@ -1,0 +1,76 @@
+# Task: Port Java Application to Rust
+
+Analyze the Java project located at `../java-alunos/scholl` and build its complete functional equivalent in Rust.
+
+## Target Directory Structure
+
+Organize the Rust project strictly following this layout:
+
+```text
+src/
+├── infra/
+│   ├── authentication/
+│   └── utils/
+├── domain/
+│   └── <main_entity>/        # Main entities: aluno, materia, periodo, professor, turma, user
+│       ├── models/
+│       ├── repositories/
+│       ├── services/
+│       ├── controllers/
+│       └── routes.rs
+└── main.rs
+tests/
+
+```
+
+## Implementation Steps
+
+1. **Entities & Models (`domain/<main_entity>/models/`)**
+* Organize models inside each main entity's `models` folder, mirroring the domain grouping of the Java project.
+* Use Diesel `Associations` to model relationships between entities.
+* Create a `Payload` struct for each entity containing validation macros (e.g., `validator::Validate`) and **omitting the `id` field**. Use this `Payload` struct for both creating and updating the entity.
+
+
+2. **Security & Authentication (`infra/authentication/`)**
+* Create an authentication and security layer inside `infra/authentication`.
+* Replicate the exact same cryptographic and authentication mechanism used in the Java project: **Bcrypt** for password hashing and **JWT stored in HTTP-only cookies**.
+
+
+3. **Repositories (`domain/<main_entity>/repositories/`)**
+* Implement database access using **Diesel**.
+* Place each repository inside its corresponding entity's `repositories` folder, mirroring the Java repository layer.
+
+
+4. **Services (`domain/<main_entity>/services/`)**
+* Replicate the Java service layer, handling business logic, validation, and data preparation before persisting to the database.
+* Place each service inside its corresponding entity's `services` folder.
+
+
+5. **Controllers (`domain/<main_entity>/controllers/`)**
+* Receive the application state as `DbPool` and acquire a `DbConn` using the `get_dbconn` function from `src/db.rs` as a base, handling JSON request/response payloads.
+* Unlike the Java folder layout, place controllers inside each main entity's `controllers` folder, with one file per entity inside that folder.
+
+
+6. **Routing (`domain/<main_entity>/routes.rs` & `src/main.rs`)**
+* Define all required routes for each main entity in its respective `routes.rs` file.
+* Combine all entity routers in `src/main.rs` using `.merge(...)`.
+
+
+7. **Testing (`tests/`)**
+* Replicate all tests present in the Java project inside the `tests/` directory.
+
+
+
+## Strict Coding Rules
+
+1. **Zero Comments:** Never, under any circumstances, write comments in the code (no inline comments, no block comments, no doc comments).
+2. **Clean Code & Naming:** Follow Clean Code principles with clear, descriptive variable and function names strictly following Rust's `snake_case` convention.
+3. **Full Equivalence:** The Rust system must be functionally equivalent to the Java application, exposing the **exact same HTTP routes**, methods, and behaviors.
+4. **Single Responsibility Principle:** Keep functions, structs, and modules focused on a single responsibility.
+
+## Verification & Delivery
+
+Before delivering the final version:
+
+* Run the full test suite (`cargo test`) and verify compilation (`cargo check` / `cargo build`).
+* Diagnose and fix all compilation errors, runtime issues, and failing tests until everything passes cleanly.

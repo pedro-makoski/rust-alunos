@@ -1,23 +1,19 @@
-use axum::Router;
-
-use crate::{
+use rust_alunos::{
+    build_app,
     db::create_db_pool,
     infra::utils::env::{get_value_and_stop_if_not_exists, load_env},
 };
 
-mod db;
-mod infra;
-
-static IP_PORT_KEY: &'static str = "APP_ADDR";
+static IP_PORT_KEY: &str = "APP_ADDR";
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() {
     load_env();
 
-    let db_conection = create_db_pool();
+    let db_connection = create_db_pool();
     let addr = get_value_and_stop_if_not_exists(IP_PORT_KEY.to_string());
 
-    let app = Router::new().with_state(db_conection);
+    let app = build_app(db_connection);
 
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
 
