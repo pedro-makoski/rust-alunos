@@ -1,18 +1,21 @@
-use axum::{Json, http::StatusCode};
+use axum::{
+    Json,
+    http::StatusCode,
+    response::{IntoResponse, Response},
+};
 use diesel::result::Error;
 use serde::{Serialize, Serializer};
 use validator::ValidationErrors;
 
-#[derive(Serialize)]
+#[derive(Serialize, Debug, Clone)]
 pub struct AppError {
     #[serde(serialize_with = "serialize_status_code")]
     pub status: StatusCode,
-
     pub message: String,
 }
 
 impl AppError {
-    pub fn new_internal_server_error(e: Option<Error>) -> Self {
+    pub fn new_internal_server_error(_e: Option<Error>) -> Self {
         AppError {
             message: "Internal Server Error".to_string(),
             status: StatusCode::INTERNAL_SERVER_ERROR,
@@ -23,6 +26,27 @@ impl AppError {
         AppError {
             message: "Não foi encontrado esse recurso".to_string(),
             status: StatusCode::NOT_FOUND,
+        }
+    }
+
+    pub fn new_bad_request(message: impl Into<String>) -> Self {
+        AppError {
+            message: message.into(),
+            status: StatusCode::BAD_REQUEST,
+        }
+    }
+
+    pub fn new_unauthorized(message: impl Into<String>) -> Self {
+        AppError {
+            message: message.into(),
+            status: StatusCode::UNAUTHORIZED,
+        }
+    }
+
+    pub fn new_forbidden(message: impl Into<String>) -> Self {
+        AppError {
+            message: message.into(),
+            status: StatusCode::FORBIDDEN,
         }
     }
 
@@ -57,6 +81,27 @@ impl AppError {
             .collect();
 
         format!("Invalid Data: {}", res.join(" | "))
+    }
+}
+
+impl IntoResponse for AppError {
+    fn into_response(self) -> Response {
+        (self.status, Json(self)).into_response()
+    }
+}
+
+impl From<Error> for AppError {
+    fn from(err: Error) -> Self {
+        match err {
+            Error::NotFound => AppError::new_not_found_error(),
+            other => AppError::new_internal_server_error(Some(other)),
+        }
+    }
+}
+
+impl From<(StatusCode, Json<AppError>)> for AppError {
+    fn from(value: (StatusCode, Json<AppError>)) -> Self {
+        value.1.0
     }
 }
 

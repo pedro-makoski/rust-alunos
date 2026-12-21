@@ -5,10 +5,19 @@ edition = "2024"
 
 [dependencies]
 axum = "0.8.9"
+bcrypt = "0.17"
 chrono = { version = "0.4.46", features = ["serde"] }
-diesel = { version = "2.4.1", features = ["chrono", "postgres", "r2d2", "uuid"] }
+cookie = "0.18"
+diesel = { version = "2.4.1", features = ["chrono", "postgres", "r2d2", "serde_json", "uuid"] }
 dotenvy = "0.15.7"
+jsonwebtoken = { version = "10", features = ["rust_crypto"] }
 serde = { version = "1.0.230", features = ["derive"] }
-tokio = "1.55.0"
-uuid = { version = "1.29.3", features = ["serde"] }
+serde_json = "1.0"
+tokio = { version = "1.55.0", features = ["macros", "net", "rt", "rt-multi-thread"] }
+tower-http = { version = "0.6", features = ["cors"] }
+uuid = { version = "1.29.3", features = ["serde", "v4"] }
 validator = { version = "0.21.0", features = ["derive"] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+tower = { version = "0.5", features = ["util"] }
