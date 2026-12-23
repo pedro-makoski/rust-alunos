@@ -6,7 +6,7 @@ use rust_alunos::{
 
 static IP_PORT_KEY: &str = "APP_ADDR";
 
-#[tokio::main(flavor = "current_thread")]
+#[tokio::main]
 async fn main() {
     load_env();
 
